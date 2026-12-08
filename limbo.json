@@ -5888,7 +5888,7 @@
         "pedantic-public-suffix-wildcard"
       ],
       "importance": "undetermined",
-      "description": "Produces a chain with an EE cert.\n\nThis EE cert contains a Subject Alternative Name with the dNSName\n`*.s3.amazonaws.com`. The `s3.amazonaws.com` suffix is listed in the\nPublic Suffix List's PRIVATE DOMAINS section, so per CABF a conformant\nCA should not issue this certificate and clients should reject it.\n\nThe wildcard here is followed by three labels, so neither a \"≥2 labels\"\nnor a \"≥3 labels\" heuristic suffices to reject it. Doing so correctly\nrequires consulting the PSL (including its private-domains section).",
+      "description": "Produces a chain with an EE cert.\n\nThis EE cert contains a Subject Alternative Name with the dNSName\n`*.s3.amazonaws.com`. The `s3.amazonaws.com` suffix is listed in the\nPublic Suffix List's PRIVATE DOMAINS section, not its ICANN DOMAINS section.\n\nCABF BR 3.2.2.6 says a CA using the PSL should consult only the ICANN\nDOMAINS section, so this wildcard is allowed and clients should accept it.",
       "validation_kind": "SERVER",
       "trusted_certs": [
         "-----BEGIN CERTIFICATE-----\nMIIBjjCCATWgAwIBAgIUdZI+Mb1J6D0uoSzi29/ZNTkM0nowCgYIKoZIzj0EAwIw\nGjEYMBYGA1UEAwwPeDUwOS1saW1iby1yb290MCAXDTcwMDEwMTAwMDAwMVoYDzI5\nNjkwNTAzMDAwMDAxWjAaMRgwFgYDVQQDDA94NTA5LWxpbWJvLXJvb3QwWTATBgcq\nhkjOPQIBBggqhkjOPQMBBwNCAATPZoSloO/ap3i3kfLoNArenUM1kW8nY9Aibi5S\n8laCxEPe1LWhdWw+s1IdoUrqwTcpeadBp7jbRDnTBPQk9zgno1cwVTAPBgNVHRMB\nAf8EBTADAQH/MAsGA1UdDwQEAwIBBjAWBgNVHREEDzANggtleGFtcGxlLmNvbTAd\nBgNVHQ4EFgQUWHx89c3K3BKs62RqapC7vVP9Pf4wCgYIKoZIzj0EAwIDRwAwRAIg\nT1Nkpje25C+r/Q0Xqi45nSR1W2FO85/in5uaW89P9hwCIGzKOBdt/WEtRAF0ofSj\nR/5WLU1vbuZ0KhjJyH/EW94P\n-----END CERTIFICATE-----\n"
@@ -5900,7 +5900,7 @@
       "signature_algorithms": [],
       "key_usage": [],
       "extended_key_usage": [],
-      "expected_result": "FAILURE",
+      "expected_result": "SUCCESS",
       "expected_peer_name": {
         "kind": "DNS",
         "value": "example.s3.amazonaws.com"

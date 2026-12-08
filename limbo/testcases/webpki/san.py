@@ -212,12 +212,10 @@ def public_suffix_private_namespace_wildcard_san(builder: Builder) -> None:
 
     This EE cert contains a Subject Alternative Name with the dNSName
     `*.s3.amazonaws.com`. The `s3.amazonaws.com` suffix is listed in the
-    Public Suffix List's PRIVATE DOMAINS section, so per CABF a conformant
-    CA should not issue this certificate and clients should reject it.
+    Public Suffix List's PRIVATE DOMAINS section, not its ICANN DOMAINS section.
 
-    The wildcard here is followed by three labels, so neither a "≥2 labels"
-    nor a "≥3 labels" heuristic suffices to reject it. Doing so correctly
-    requires consulting the PSL (including its private-domains section).
+    CABF BR 3.2.2.6 says a CA using the PSL should consult only the ICANN
+    DOMAINS section, so this wildcard is allowed and clients should accept it.
     """
     root = builder.root_ca()
     leaf = builder.leaf_cert(
@@ -228,7 +226,7 @@ def public_suffix_private_namespace_wildcard_san(builder: Builder) -> None:
     builder = builder.server_validation().features([Feature.pedantic_public_suffix_wildcard])
     builder.trusted_certs(root).peer_certificate(leaf).expected_peer_name(
         PeerName(kind="DNS", value="example.s3.amazonaws.com")
-    ).fails()
+    ).succeeds()
 
 
 @testcase
