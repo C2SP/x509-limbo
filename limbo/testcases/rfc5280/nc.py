@@ -1121,6 +1121,146 @@ def not_allowed_in_ee_critical(builder: Builder) -> None:
 
 
 @testcase
+def intermediate_san_outside_own_permitted_subtrees(builder: Builder) -> None:
+    """
+    Produces the following **valid** chain:
+
+    ```
+    root -> ICA -> leaf
+    ```
+
+    The ICA contains a NameConstraints extension with a permitted dNSName of
+    "example.com". The ICA's own SAN "ca.example.org" falls outside the
+    permitted subtree, while the leaf's SAN "www.example.com" falls within it.
+
+    Per RFC 5280 4.2.1.10, the constraint applies only to subsequent
+    certificates.
+    """
+
+    root = builder.root_ca()
+    ica = builder.intermediate_ca(
+        root,
+        san=ext(x509.SubjectAlternativeName([x509.DNSName("ca.example.org")]), critical=False),
+        name_constraints=ext(
+            x509.NameConstraints(
+                permitted_subtrees=[x509.DNSName("example.com")], excluded_subtrees=None
+            ),
+            critical=True,
+        ),
+    )
+    leaf = builder.leaf_cert(
+        ica,
+        san=ext(x509.SubjectAlternativeName([x509.DNSName("www.example.com")]), critical=False),
+    )
+
+    builder = (
+        builder.server_validation()
+        .trusted_certs(root)
+        .untrusted_intermediates(ica)
+        .peer_certificate(leaf)
+        .expected_peer_name(PeerName(kind=PeerKind.DNS, value="www.example.com"))
+        .succeeds()
+    )
+
+
+@testcase
+def intermediate_san_within_own_excluded_subtrees(builder: Builder) -> None:
+    """
+    Produces the following **valid** chain:
+
+    ```
+    root -> ICA -> leaf
+    ```
+
+    The ICA contains a NameConstraints extension with an excluded dNSName of
+    "example.org". The ICA's own SAN "ca.example.org" falls within the
+    excluded subtree, while the leaf's SAN "www.example.com" falls outside it.
+
+    Per RFC 5280 4.2.1.10, the constraint applies only to subsequent
+    certificates.
+    """
+
+    root = builder.root_ca()
+    ica = builder.intermediate_ca(
+        root,
+        san=ext(x509.SubjectAlternativeName([x509.DNSName("ca.example.org")]), critical=False),
+        name_constraints=ext(
+            x509.NameConstraints(
+                permitted_subtrees=None, excluded_subtrees=[x509.DNSName("example.org")]
+            ),
+            critical=True,
+        ),
+    )
+    leaf = builder.leaf_cert(
+        ica,
+        san=ext(x509.SubjectAlternativeName([x509.DNSName("www.example.com")]), critical=False),
+    )
+
+    builder = (
+        builder.server_validation()
+        .trusted_certs(root)
+        .untrusted_intermediates(ica)
+        .peer_certificate(leaf)
+        .expected_peer_name(PeerName(kind=PeerKind.DNS, value="www.example.com"))
+        .succeeds()
+    )
+
+
+@testcase
+def intermediate_with_own_nc_rejected_by_issuer_nc(builder: Builder) -> None:
+    """
+    Produces the following **invalid** chain:
+
+    ```
+    root -> ICA1 -> ICA2 -> EE
+             |       |       |
+             NC1     NC2     SAN2
+                     SAN1
+    ```
+
+    ICA1 contains a NameConstraints extension excluding `ca.example.com`
+    (SAN1). ICA2 contains a NameConstraints extension permitting `example.com`.
+    The EE's SAN `www.example.com` (SAN2) satisfies both constraints, but
+    ICA2's own SAN violates the constraint imposed by ICA1.
+    """
+
+    root = builder.root_ca()
+    ica1 = builder.intermediate_ca(
+        root,
+        san=None,
+        name_constraints=ext(
+            x509.NameConstraints(
+                permitted_subtrees=None, excluded_subtrees=[x509.DNSName("ca.example.com")]
+            ),
+            critical=True,
+        ),
+    )
+    ica2 = builder.intermediate_ca(
+        ica1,
+        san=ext(x509.SubjectAlternativeName([x509.DNSName("ca.example.com")]), critical=False),
+        name_constraints=ext(
+            x509.NameConstraints(
+                permitted_subtrees=[x509.DNSName("example.com")], excluded_subtrees=None
+            ),
+            critical=True,
+        ),
+    )
+    leaf = builder.leaf_cert(
+        ica2,
+        san=ext(x509.SubjectAlternativeName([x509.DNSName("www.example.com")]), critical=False),
+    )
+
+    builder = (
+        builder.server_validation()
+        .trusted_certs(root)
+        .untrusted_intermediates(ica1, ica2)
+        .peer_certificate(leaf)
+        .expected_peer_name(PeerName(kind=PeerKind.DNS, value="www.example.com"))
+        .fails()
+    )
+
+
+@testcase
 def intermediate_with_san_rejected_by_intermediate_nc(builder: Builder) -> None:
     """
     Produces the following **invalid** chain:
