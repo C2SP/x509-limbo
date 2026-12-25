@@ -229,6 +229,14 @@ class Feature(StrEnum):
     Tests that use ML-DSA keys or signatures, per RFC 9881.
     """
 
+    has_mtc = "has-mtc"
+    """
+    Tests that use Merkle Tree Certificates, per draft-ietf-plants-merkle-tree-certs-09.
+
+    These only require support for standalone certificates, and for a policy that
+    requires a cosignature from the CA and ignores all other cosignatures.
+    """
+
 
 class Importance(StrEnum):
     """
