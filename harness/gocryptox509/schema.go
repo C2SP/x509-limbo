@@ -43,6 +43,7 @@ const FeatureDenialOfService Feature = "denial-of-service"
 const FeatureHasCertPolicies Feature = "has-cert-policies"
 const FeatureHasCrl Feature = "has-crl"
 const FeatureHasMldsa Feature = "has-mldsa"
+const FeatureHasMtc Feature = "has-mtc"
 const FeatureHasPolicyConstraints Feature = "has-policy-constraints"
 const FeatureMaxChainDepth Feature = "max-chain-depth"
 const FeatureNameConstraintDn Feature = "name-constraint-dn"
@@ -69,6 +70,7 @@ var enumValues_Feature = []interface{}{
 	"denial-of-service",
 	"has-crl",
 	"has-mldsa",
+	"has-mtc",
 }
 
 // UnmarshalJSON implements json.Unmarshaler.
