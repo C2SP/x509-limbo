@@ -25,7 +25,8 @@
         "rfc5280-incompatible-with-webpki",
         "denial-of-service",
         "has-crl",
-        "has-mldsa"
+        "has-mldsa",
+        "has-mtc"
       ],
       "title": "Feature",
       "type": "string"

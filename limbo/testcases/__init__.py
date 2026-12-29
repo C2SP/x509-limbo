@@ -6,6 +6,7 @@ from limbo.testcases._core import registry
 
 from .cve import *  # noqa: F403
 from .invalid import *  # noqa: F403
+from .mtc import *  # noqa: F403
 from .pathlen import *  # noqa: F403
 from .pathological import *  # noqa: F403
 from .rfc5280 import *  # noqa: F403

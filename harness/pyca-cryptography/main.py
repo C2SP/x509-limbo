@@ -48,6 +48,8 @@ LIMBO_UNSUPPORTED_FEATURES = {
     Feature.has_policy_constraints,
     # We do not support CRLs
     Feature.has_crl,
+    # We do not support Merkle Tree Certificates yet.
+    Feature.has_mtc,
 }
 
 LIMBO_SKIP_TESTCASES = {
